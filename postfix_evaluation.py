@@ -31,7 +31,8 @@ def try_parse_cell_reference(val: str) -> Optional[CellReference]:
 
 
 def evaluate_postfix_expression(
-    tokens: Sequence[str]
+    tokens: Sequence[str],
+    resolve_cell_reference: Callable[[CellReference], Union[float, str]],
 ) -> Union[float, str]:
     """Evaluates a postfix expression.
 
@@ -57,6 +58,13 @@ def evaluate_postfix_expression(
             stack.append(result)
         elif (float_val := try_parse_float(token)) is not None:
             stack.append(float_val)
+        elif (cell_ref := try_parse_cell_reference(token)) is not None:
+            cell_result = resolve_cell_reference(cell_ref)
+            if isinstance(cell_result, float):
+                stack.append(cell_result)
+            else:
+                # returns the error
+                return cell_result
         else:
             # unexpected input
             return ERROR

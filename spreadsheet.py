@@ -49,22 +49,22 @@ class Spreadsheet:
         """Evaluates all cells in the spreadsheet."""
         for i, row in enumerate(self.raw_cells):
             for j, cell in enumerate(row):
-                self.evaluate_cell(CellReference.from_coord(i, j))
+                self.evaluate_cell(CellReference.from_coord(i, j), set())
 
+    def evaluate_cell(self, cell_ref: CellReference, evaluation_path: set[CellReference]) -> Union[float, str]:
+        if cell_ref in evaluation_path:
+            return ERROR
 
-    def evaluate_cell(self, cell_ref: CellReference) -> Union[float, str]:
-        """Implement a simple postfix eval approach with no reference handling"""
         if (evaluated_cell := self._get_cell_result(cell_ref)) is not None:
             return evaluated_cell
 
         cell_contents = self._get_cell_raw_contents(cell_ref)
         tokens = WHITESPACE.split(cell_contents.strip())
 
-        result = evaluate_postfix_expression(tokens)
+        result = evaluate_postfix_expression(tokens, lambda ref: self.evaluate_cell(ref, evaluation_path.union({cell_ref})))
         self.evaluated_cells[cell_ref.row][cell_ref.col] = result
 
         return result
-
 
     def _get_cell_raw_contents(self, cell_ref: CellReference) -> str:
         return self.raw_cells[cell_ref.row][cell_ref.col]
